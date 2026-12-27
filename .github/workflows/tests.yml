@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Install Chrome
+        run: npx vibium install
+
+      - name: Let Chrome use its sandbox
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Run the tests
+        run: npm test
+        env:
+          AUT_BASE_URL: ${{ vars.AUT_BASE_URL }}
+
+      - name: Save recordings of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recordings
+          path: recordings/
+          if-no-files-found: ignore
+          retention-days: 7
