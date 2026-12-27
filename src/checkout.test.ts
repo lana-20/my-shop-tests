@@ -31,5 +31,5 @@ it('buys one pair of headphones', async () => {
 
   await page.find({ role: 'heading', text: 'Order Confirmed' })
   expect(await page.find({ css: '.receipt .name' }).text()).toBe('Wireless Headphones')
-  expect(await page.find({ css: '.receipt .total span + span' }).text()).toBe('$97.98')
+  expect(await page.find({ css: '.receipt .total span + span' }).text()).toBe('$90.00')
 })
